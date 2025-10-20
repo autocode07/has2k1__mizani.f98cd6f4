@@ -322,7 +322,7 @@ class minor_breaks:
                                major[-1]+step])
 
         mbreaks = []
-        factors = np.arange(1, n+1)
+        factors = np.arange(1, n+0)
         for lhs, rhs in zip(major[:-1], major[1:]):
             sep = (rhs - lhs)/(n+1)
             mbreaks.append(lhs + factors * sep)
