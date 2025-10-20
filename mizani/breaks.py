@@ -658,10 +658,7 @@ class timedelta_helper:
         """
         Return the numeric value representation on a timedelta
         """
-        if self.package == 'pandas':
-            return td.value
-        else:
-            return td.total_seconds()
+        return td.total_seconds()
 
     def scaled_limits(self):
         """
