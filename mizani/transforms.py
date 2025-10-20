@@ -121,9 +121,10 @@ class trans:
         return x
 
     @staticmethod
-    def inverse(x):
+    @staticmethod
+    def transform(x):
         """
-        Inverse of x
+        Transform of x
         """
         return x
 
