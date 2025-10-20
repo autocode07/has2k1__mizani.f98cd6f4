@@ -278,8 +278,6 @@ class minor_breaks:
     >>> minor_breaks()([1, 2], (1, 2), 3)
     array([1.25, 1.5 , 1.75])
     """
-    def __init__(self, n=1):
-        self.n = n
 
     def __call__(self, major, limits=None, n=None):
         """
@@ -331,6 +329,8 @@ class minor_breaks:
         minor = minor.compress((limits[0] <= minor) &
                                (minor <= limits[1]))
         return minor
+    def __init__(self, n=1):
+        self.n = n
 
 
 class trans_minor_breaks:
