@@ -44,11 +44,8 @@ class DateLocator(AutoDateLocator):
         self.create_dummy_axis()
 
     def tick_values(self, vmin, vmax):
-        # get locator
-        # if yearlocator
-        # change the vmin to turn of decade or half-decade
-        ticks = AutoDateLocator.tick_values(self, vmin, vmax)
-        return ticks
+        """TODO: Implement this function"""
+        return super().tick_values(vmin, vmax)
 
 
 class mpl_breaks:
