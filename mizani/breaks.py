@@ -281,57 +281,6 @@ class minor_breaks:
     def __init__(self, n=1):
         self.n = n
 
-    def __call__(self, major, limits=None, n=None):
-        """
-        Minor breaks
-
-        Parameters
-        ----------
-        major : array_like
-            Major breaks
-        limits : array_like | None
-            Limits of the scale. If *array_like*, must be
-            of size 2. If **None**, then the minimum and
-            maximum of the major breaks are used.
-        n : int
-            Number of minor breaks between the major
-            breaks. If **None**, then *self.n* is used.
-
-        Returns
-        -------
-        out : array_like
-            Minor beraks
-        """
-        if len(major) < 2:
-            return np.array([])
-
-        if limits is None:
-            limits = min_max(major)
-
-        if n is None:
-            n = self.n
-
-        # Try to infer additional major breaks so that
-        # minor breaks can be generated beyond the first
-        # and last major breaks
-        diff = np.diff(major)
-        step = diff[0]
-        if len(diff) > 1 and all(diff == step):
-            major = np.hstack([major[0]-step,
-                               major,
-                               major[-1]+step])
-
-        mbreaks = []
-        factors = np.arange(1, n+1)
-        for lhs, rhs in zip(major[:-1], major[1:]):
-            sep = (rhs - lhs)/(n+1)
-            mbreaks.append(lhs + factors * sep)
-
-        minor = np.hstack(mbreaks)
-        minor = minor.compress((limits[0] <= minor) &
-                               (minor <= limits[1]))
-        return minor
-
 
 class trans_minor_breaks:
     """
