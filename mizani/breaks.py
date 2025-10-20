@@ -681,12 +681,20 @@ class timedelta_helper:
         """
         Convert sequence of numerics to timedelta
         """
-        if self.package == 'pandas':
-            return [self.type(int(x*self.factor), units='ns')
-                    for x in numerics]
-        else:
-            return [self.type(seconds=x*self.factor)
-                    for x in numerics]
+        result = []
+        for numeric in numerics:
+            scaled_value = numeric * self.factor
+        
+            if self.package == 'pandas':
+                # For pandas, create timedelta from nanoseconds
+                td = pd.Timedelta(scaled_value, unit='ns')
+            else:
+                # For cpython, create timedelta from seconds
+                td = self.type(seconds=scaled_value)
+        
+            result.append(td)
+    
+        return result
 
     def get_scaling_factor(self, units):
         if self.package == 'pandas':
