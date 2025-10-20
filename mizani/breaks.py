@@ -587,6 +587,32 @@ class timedelta_helper:
 
     See, :func:`timedelta_format`
     """
+
+    def value(self, td):
+        """
+        Return the numeric value representation on a timedelta
+        """
+        if self.package == 'pandas':
+            return td.value
+        else:
+            return td.total_seconds()
+
+    def numeric_to_timedelta(self, numerics):
+        """
+        Convert sequence of numerics to timedelta
+        """
+        if self.package == 'pandas':
+            return [self.type(int(x*self.factor), units='ns')
+                    for x in numerics]
+        else:
+            return [self.type(seconds=x*self.factor)
+                    for x in numerics]
+
+    def get_scaling_factor(self, units):
+        if self.package == 'pandas':
+            return NANOSECONDS[units]
+        else:
+            return SECONDS[units]
     def __init__(self, x, units=None):
         self.x = x
         self.type = type(x[0])
@@ -595,6 +621,25 @@ class timedelta_helper:
         self.limits = self.value(_limits[0]), self.value(_limits[1])
         self.units = units or self.best_units(_limits)
         self.factor = self.get_scaling_factor(self.units)
+
+    def scaled_limits(self):
+        """
+        Minimum and Maximum to use for computing breaks
+        """
+        _min = self.limits[0]/self.factor
+        _max = self.limits[1]/self.factor
+        return _min, _max
+
+    def to_numeric(self, td):
+        """
+        Convert timedelta to a number corresponding to the
+        appropriate units. The appropriate units are those
+        determined with the object is initialised.
+        """
+        if self.package == 'pandas':
+            return td.value/NANOSECONDS[self.units]
+        else:
+            return td.total_seconds()/SECONDS[self.units]
 
     @classmethod
     def determine_package(cls, td):
@@ -606,11 +651,6 @@ class timedelta_helper:
             msg = '{} format not yet supported.'
             raise ValueError(msg.format(td.__class__))
         return package
-
-    @classmethod
-    def format_info(cls, x, units=None):
-        helper = cls(x, units)
-        return helper.timedelta_to_numeric(x), helper.units
 
     def best_units(self, sequence):
         """
@@ -654,56 +694,16 @@ class timedelta_helper:
 
         return base_units
 
-    def value(self, td):
-        """
-        Return the numeric value representation on a timedelta
-        """
-        if self.package == 'pandas':
-            return td.value
-        else:
-            return td.total_seconds()
-
-    def scaled_limits(self):
-        """
-        Minimum and Maximum to use for computing breaks
-        """
-        _min = self.limits[0]/self.factor
-        _max = self.limits[1]/self.factor
-        return _min, _max
+    @classmethod
+    def format_info(cls, x, units=None):
+        helper = cls(x, units)
+        return helper.timedelta_to_numeric(x), helper.units
 
     def timedelta_to_numeric(self, timedeltas):
         """
         Convert sequence of timedelta to numerics
         """
         return [self.to_numeric(td) for td in timedeltas]
-
-    def numeric_to_timedelta(self, numerics):
-        """
-        Convert sequence of numerics to timedelta
-        """
-        if self.package == 'pandas':
-            return [self.type(int(x*self.factor), units='ns')
-                    for x in numerics]
-        else:
-            return [self.type(seconds=x*self.factor)
-                    for x in numerics]
-
-    def get_scaling_factor(self, units):
-        if self.package == 'pandas':
-            return NANOSECONDS[units]
-        else:
-            return SECONDS[units]
-
-    def to_numeric(self, td):
-        """
-        Convert timedelta to a number corresponding to the
-        appropriate units. The appropriate units are those
-        determined with the object is initialised.
-        """
-        if self.package == 'pandas':
-            return td.value/NANOSECONDS[self.units]
-        else:
-            return td.total_seconds()/SECONDS[self.units]
 
 
 class extended_breaks:
